@@ -1,1 +1,2008 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Khám phá các địa điểm du lịch nổi tiếng nhất Việt Nam">
+  <title>Việt Nam Đẹp - Khám Phá Đất Nước</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --green: #12372a;
+      --green-light: #1d5140;
+      --cream: #f7f5ef;
+      --gold: #dfad45;
+      --text: #1d2a24;
+      --muted: #6b756f;
+    }
 
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: "Be Vietnam Pro", sans-serif;
+      color: var(--text);
+      background: var(--cream);
+    }
+
+    img { display: block; width: 100%; }
+
+    a { color: inherit; text-decoration: none; }
+
+    .container {
+      width: min(1180px, calc(100% - 48px));
+      margin-inline: auto;
+    }
+
+    header {
+      position: absolute;
+      z-index: 10;
+      top: 0;
+      left: 0;
+      width: 100%;
+      color: white;
+      border-bottom: 1px solid rgba(255,255,255,.18);
+    }
+
+    nav {
+      height: 82px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: "Playfair Display", serif;
+      font-size: 21px;
+      font-weight: 800;
+    }
+
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(255,255,255,.75);
+      border-radius: 50%;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 34px;
+      list-style: none;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .nav-links a { transition: color .2s; }
+    .nav-links a:hover { color: var(--gold); }
+
+    .nav-cta {
+      padding: 11px 18px;
+      border: 1px solid rgba(255,255,255,.65);
+      border-radius: 999px;
+    }
+
+    .menu-button {
+      display: none;
+      width: 42px;
+      height: 42px;
+      border: 0;
+      border-radius: 50%;
+      background: rgba(255,255,255,.14);
+      color: white;
+      font-size: 22px;
+    }
+
+    /* ---- Thanh tìm kiếm trên nav ---- */
+    .nav-tools {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .search-toggle {
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(255,255,255,.45);
+      border-radius: 50%;
+      background: rgba(255,255,255,.14);
+      color: white;
+      font-size: 16px;
+      cursor: pointer;
+      transition: background .2s;
+    }
+
+    .search-toggle:hover { background: rgba(255,255,255,.3); }
+
+    .search-bar {
+      position: fixed;
+      z-index: 40;
+      top: 92px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-12px);
+      width: min(520px, calc(100% - 40px));
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-radius: 999px;
+      background: white;
+      box-shadow: 0 16px 44px rgba(18,55,42,.25);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity .22s, transform .22s, visibility .22s;
+    }
+
+    .search-bar.open {
+      opacity: 1;
+      visibility: visible;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .search-bar input {
+      flex: 1;
+      border: 0;
+      outline: none;
+      background: transparent;
+      font-family: inherit;
+      font-size: 15px;
+      color: var(--text);
+    }
+
+    .search-suggest {
+      position: absolute;
+      top: calc(100% + 10px);
+      left: 0;
+      right: 0;
+      max-height: 320px;
+      overflow-y: auto;
+      padding: 8px;
+      border-radius: 14px;
+      background: white;
+      box-shadow: 0 16px 44px rgba(18,55,42,.25);
+      display: none;
+    }
+
+    .search-suggest.open { display: block; }
+
+    .suggest-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      padding: 9px 12px;
+      border: 0;
+      border-radius: 10px;
+      background: transparent;
+      text-align: left;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .suggest-item:hover,
+    .suggest-item.hovered { background: var(--cream); }
+
+    .suggest-item img {
+      width: 46px;
+      height: 46px;
+      flex: none;
+      border-radius: 8px;
+      object-fit: cover;
+    }
+
+    .suggest-item .s-icon {
+      width: 46px;
+      height: 46px;
+      flex: none;
+      display: grid;
+      place-items: center;
+      border-radius: 8px;
+      background: var(--cream);
+      font-size: 20px;
+    }
+
+    .suggest-item strong { display: block; font-size: 14px; color: var(--text); }
+
+    .suggest-item span {
+      display: block;
+      margin-top: 2px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .suggest-empty {
+      padding: 14px 12px;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+      text-align: center;
+    }
+
+    @keyframes cardPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(223,173,69,0); }
+      35% { box-shadow: 0 0 0 6px rgba(223,173,69,.65); }
+    }
+
+    .card.highlight { animation: cardPulse 1.4s ease 2; }
+
+    .search-bar .search-close {
+      width: 34px;
+      height: 34px;
+      flex: none;
+      display: grid;
+      place-items: center;
+      border: 0;
+      border-radius: 50%;
+      background: var(--cream);
+      color: var(--green);
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    /* ---- Lọc theo vùng miền ---- */
+    .region-filter {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 30px;
+    }
+
+    .region-chip {
+      padding: 10px 20px;
+      border: 1px solid #d8d2c2;
+      border-radius: 999px;
+      background: white;
+      color: var(--green);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background .2s, color .2s, border-color .2s;
+    }
+
+    .region-chip:hover { border-color: var(--green-light); }
+
+    .region-chip.active {
+      background: var(--green);
+      border-color: var(--green);
+      color: white;
+    }
+
+    .region-chip .chip-count {
+      margin-left: 6px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(18,55,42,.08);
+      font-size: 11px;
+    }
+
+    .region-chip.active .chip-count { background: rgba(255,255,255,.22); }
+
+    .search-no-result {
+      display: none;
+      margin-top: 26px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .hero {
+      min-height: 680px;
+      position: relative;
+      display: flex;
+      align-items: flex-end;
+      color: white;
+      background:
+        linear-gradient(90deg, rgba(7,31,24,.72) 0%, rgba(7,31,24,.22) 58%, rgba(7,31,24,.05) 100%),
+        url("https://images.unsplash.com/photo-1528127269322-539801943592?auto=format&fit=crop&w=1800&q=88") center 42%/cover;
+    }
+
+    .hero-content {
+      padding: 0 0 92px;
+      max-width: 720px;
+    }
+
+    .eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 2.4px;
+      text-transform: uppercase;
+    }
+
+    .eyebrow::before {
+      content: "";
+      width: 38px;
+      height: 2px;
+      background: var(--gold);
+    }
+
+    .hero h1 {
+      max-width: 660px;
+      font-family: "Playfair Display", serif;
+      font-size: clamp(48px, 7vw, 82px);
+      line-height: .99;
+      letter-spacing: -2px;
+    }
+
+    .hero h1 em {
+      color: #f1c56d;
+      font-style: italic;
+    }
+
+    .hero-copy {
+      max-width: 540px;
+      margin-top: 24px;
+      color: rgba(255,255,255,.88);
+      font-size: 16px;
+      line-height: 1.8;
+    }
+
+    .hero-actions {
+      display: flex;
+      align-items: center;
+      gap: 26px;
+      margin-top: 32px;
+    }
+
+    .primary-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 52px;
+      padding: 0 24px;
+      border-radius: 8px;
+      background: var(--gold);
+      color: #1d2a24;
+      font-size: 14px;
+      font-weight: 800;
+      transition: transform .2s, background .2s;
+    }
+
+    .primary-button:hover {
+      transform: translateY(-2px);
+      background: #edbf61;
+    }
+
+    .text-link {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .play {
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(255,255,255,.55);
+      border-radius: 50%;
+    }
+
+    .destinations { padding: 96px 0 110px; }
+
+    .section-head {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      margin-bottom: 38px;
+    }
+
+    .section-label {
+      color: #9a752d;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 2.2px;
+      text-transform: uppercase;
+    }
+
+    .section-title {
+      margin-top: 8px;
+      font-family: "Playfair Display", serif;
+      font-size: clamp(36px, 4vw, 52px);
+      line-height: 1.08;
+    }
+
+    .view-all {
+      padding-bottom: 7px;
+      border-bottom: 1px solid #9b9f9b;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 22px;
+    }
+
+    .card {
+      position: relative;
+      height: 430px;
+      overflow: hidden;
+      border-radius: 12px;
+      background: #ddd;
+    }
+
+    .card img {
+      height: 100%;
+      object-fit: cover;
+      transition: transform .55s ease;
+    }
+
+    .card:hover img { transform: scale(1.045); }
+
+    .card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, transparent 42%, rgba(7,25,18,.78) 100%);
+    }
+
+    .card-info {
+      position: absolute;
+      z-index: 2;
+      left: 26px;
+      right: 26px;
+      bottom: 24px;
+      color: white;
+    }
+
+    .card-region {
+      margin-bottom: 7px;
+      color: #f3c974;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1.8px;
+      text-transform: uppercase;
+    }
+
+    .card h3 {
+      font-family: "Playfair Display", serif;
+      font-size: 30px;
+    }
+
+    .card-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 12px;
+      font-size: 12px;
+      color: rgba(255,255,255,.82);
+    }
+
+    .arrow {
+      width: 38px;
+      height: 38px;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(255,255,255,.5);
+      border-radius: 50%;
+      font-size: 18px;
+    }
+
+    .experience {
+      padding: 94px 0;
+      background: var(--green);
+      color: white;
+    }
+
+    .experience-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      gap: 78px;
+    }
+
+    .experience-image {
+      height: 470px;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .experience-image img {
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .experience .section-label { color: #e7bd63; }
+
+    .experience h2 {
+      margin: 10px 0 22px;
+      font-family: "Playfair Display", serif;
+      font-size: clamp(38px, 4vw, 54px);
+      line-height: 1.08;
+    }
+
+    .experience-copy {
+      color: rgba(255,255,255,.72);
+      line-height: 1.85;
+    }
+
+    .features {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      margin-top: 32px;
+    }
+
+    .feature strong {
+      display: block;
+      color: #efc875;
+      font-family: "Playfair Display", serif;
+      font-size: 28px;
+    }
+
+    .feature span {
+      display: block;
+      margin-top: 4px;
+      color: rgba(255,255,255,.68);
+      font-size: 12px;
+    }
+
+    /* ---- Admin ẩn thành logo nhỏ góc dưới phải ---- */
+    .contact { padding: 90px 0; }
+
+    .contact-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 60px;
+    }
+
+    .contact-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    .contact-icon {
+      width: 46px;
+      height: 46px;
+      flex: none;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: var(--green);
+      color: white;
+      font-size: 18px;
+    }
+
+    .contact-item strong { display: block; font-size: 14px; margin-bottom: 3px; }
+    .contact-item span { color: var(--muted); font-size: 14px; }
+    .contact-item a { color: var(--green-light); font-weight: 600; }
+    .contact-item a:hover { color: var(--gold); }
+
+    .contact-socials { display: flex; gap: 12px; margin-top: 28px; }
+
+    .contact-socials a {
+      width: 44px;
+      height: 44px;
+      display: grid;
+      place-items: center;
+      border: 1px solid #d8d2c2;
+      border-radius: 50%;
+      font-size: 16px;
+      transition: background .2s, color .2s;
+    }
+
+    .contact-socials a:hover { background: var(--green); color: white; }
+
+    .contact-form {
+      padding: 30px;
+      border-radius: 14px;
+      background: white;
+      box-shadow: 0 12px 40px rgba(18,55,42,.09);
+    }
+
+    .contact-form h3 {
+      font-family: "Playfair Display", serif;
+      font-size: 24px;
+      margin-bottom: 6px;
+    }
+
+    .contact-form p { color: var(--muted); font-size: 13px; margin-bottom: 18px; }
+
+    .contact-form input,
+    .contact-form textarea {
+      width: 100%;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      border: 1px solid #d8d2c2;
+      border-radius: 8px;
+      background: var(--cream);
+      font-family: inherit;
+      font-size: 14px;
+    }
+
+    .contact-form input:focus,
+    .contact-form textarea:focus {
+      outline: none;
+      border-color: var(--green-light);
+    }
+
+    .contact-form textarea { resize: vertical; min-height: 90px; }
+
+    .contact-form button {
+      border: 0;
+      cursor: pointer;
+      font-family: inherit;
+      width: 100%;
+    }
+
+    .contact-note {
+      margin-top: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--green-light);
+    }
+
+    .admin-toggle {
+      position: fixed;
+      z-index: 50;
+      right: 20px;
+      bottom: 20px;
+      width: 46px;
+      height: 46px;
+      display: grid;
+      place-items: center;
+      border: 0;
+      border-radius: 50%;
+      background: transparent;
+      color: transparent;
+      font-size: 20px;
+      cursor: pointer;
+      opacity: 0;
+      transition: opacity .25s, transform .25s, color .25s;
+    }
+
+    /* Biến mất hoàn toàn với khách — hiện lại khi rê chuột vào vùng đó */
+    .admin-toggle:hover {
+      opacity: 1;
+      transform: scale(1.08);
+      color: white;
+      background: rgba(18,55,42,.55);
+      border: 1px solid rgba(255,255,255,.5);
+      backdrop-filter: blur(6px);
+    }
+
+    .admin-panel {
+      position: fixed;
+      z-index: 60;
+      right: 20px;
+      bottom: 78px;
+      width: min(400px, calc(100% - 40px));
+      max-height: calc(100vh - 120px);
+      overflow-y: auto;
+      padding: 24px;
+      border-radius: 14px;
+      background: white;
+      box-shadow: 0 16px 48px rgba(18,55,42,.22);
+      display: none;
+    }
+
+    .admin-panel.open { display: block; }
+
+    .admin-panel h2 {
+      font-family: "Playfair Display", serif;
+      font-size: 22px;
+      margin-bottom: 6px;
+    }
+
+    .admin-hint {
+      color: var(--muted);
+      font-size: 12px;
+      margin-bottom: 18px;
+    }
+
+    .admin-field {
+      margin-bottom: 16px;
+    }
+
+    .admin-field label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .admin-field input,
+    .admin-field textarea {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid #d8d2c2;
+      border-radius: 8px;
+      background: var(--cream);
+      font-family: inherit;
+      font-size: 14px;
+    }
+
+    .admin-field textarea { resize: vertical; min-height: 74px; }
+
+    .admin-field input:focus,
+    .admin-field textarea:focus {
+      outline: none;
+      border-color: var(--green-light);
+    }
+
+    .admin-preview {
+      height: 150px;
+      border-radius: 8px;
+      overflow: hidden;
+      background: #e8e4d8;
+      margin-bottom: 4px;
+    }
+
+    .admin-preview img {
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .admin-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    .card-edit-btn {
+      position: absolute;
+      z-index: 3;
+      top: 14px;
+      right: 14px;
+      display: none;
+      padding: 6px 12px;
+      border: 0;
+      border-radius: 999px;
+      background: var(--gold);
+      color: #1d2a24;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      opacity: 0;
+      transition: opacity .2s;
+    }
+
+    .admin-unlocked .card-edit-btn { display: block; }
+    .admin-unlocked .card:hover .card-edit-btn { opacity: 1; }
+
+    .secondary-button {
+      min-height: 52px;
+      padding: 0 20px;
+      border: 1px solid var(--green);
+      border-radius: 8px;
+      background: transparent;
+      color: var(--green);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .admin-actions .primary-button { border: 0; cursor: pointer; font-family: inherit; }
+
+    .admin-message {
+      margin-top: 14px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--green-light);
+      min-height: 18px;
+    }
+
+    /* ---- Phần lên kế hoạch ---- */
+    .planner { padding: 90px 0; background: white; }
+
+    .planner-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.1fr;
+      gap: 60px;
+      align-items: start;
+    }
+
+    .planner-copy { color: var(--muted); line-height: 1.8; margin-top: 14px; }
+
+    .planner-steps { margin-top: 28px; }
+
+    .planner-step {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      margin-bottom: 18px;
+    }
+
+    .planner-step em {
+      width: 34px;
+      height: 34px;
+      flex: none;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: var(--green);
+      color: white;
+      font-style: normal;
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .planner-step strong { display: block; font-size: 14px; }
+    .planner-step span { color: var(--muted); font-size: 13px; }
+
+    .planner-form {
+      padding: 30px;
+      border-radius: 14px;
+      background: var(--cream);
+      box-shadow: 0 12px 40px rgba(18,55,42,.09);
+    }
+
+    .planner-form h3 {
+      font-family: "Playfair Display", serif;
+      font-size: 24px;
+      margin-bottom: 6px;
+    }
+
+    .planner-form > p { color: var(--muted); font-size: 13px; margin-bottom: 18px; }
+
+    .planner-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .planner-form input,
+    .planner-form select,
+    .planner-form textarea {
+      width: 100%;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      border: 1px solid #d8d2c2;
+      border-radius: 8px;
+      background: white;
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--text);
+    }
+
+    .planner-form textarea { resize: vertical; min-height: 80px; }
+
+    .planner-form input:focus,
+    .planner-form select:focus,
+    .planner-form textarea:focus {
+      outline: none;
+      border-color: var(--green-light);
+    }
+
+    .planner-form button {
+      border: 0;
+      cursor: pointer;
+      font-family: inherit;
+      width: 100%;
+    }
+
+    .planner-note {
+      margin-top: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--green-light);
+    }
+
+    /* ---- Admin: danh sách kế hoạch ---- */
+    .admin-badge {
+      display: inline-block;
+      margin-left: 8px;
+      padding: 2px 10px;
+      border-radius: 999px;
+      background: var(--gold);
+      color: #1d2a24;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .plan-item {
+      padding: 12px;
+      margin-bottom: 10px;
+      border: 1px solid #e3ded0;
+      border-radius: 10px;
+      background: var(--cream);
+      font-size: 13px;
+    }
+
+    .plan-item strong { display: block; font-size: 14px; }
+    .plan-item .plan-meta { color: var(--muted); font-size: 12px; margin-top: 3px; }
+    .plan-item .plan-desc { margin-top: 6px; line-height: 1.6; }
+    .plan-item button {
+      margin-top: 8px;
+      padding: 5px 12px;
+      border: 0;
+      border-radius: 999px;
+      background: #b0413e;
+      color: white;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    footer {
+      padding: 28px 0;
+      background: #0b281e;
+      color: rgba(255,255,255,.58);
+      font-size: 12px;
+    }
+
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    @media (max-width: 900px) {
+      .nav-links { display: none; }
+      .menu-button { display: grid; place-items: center; }
+      .nav-links.open {
+        position: absolute;
+        top: 72px;
+        left: 24px;
+        right: 24px;
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+        padding: 24px;
+        border-radius: 12px;
+        background: rgba(10,38,29,.96);
+      }
+      .cards { grid-template-columns: 1fr 1fr; }
+      .card:last-child { grid-column: span 2; }
+      .experience-grid { grid-template-columns: 1fr; gap: 42px; }
+      .contact-grid { grid-template-columns: 1fr; gap: 42px; }
+    }
+
+    @media (max-width: 620px) {
+      .container { width: min(100% - 32px, 1180px); }
+      nav { height: 70px; }
+      .brand { font-size: 18px; }
+      .brand-mark { width: 32px; height: 32px; }
+      .hero { min-height: 620px; background-position: 58% center; }
+      .hero-content { padding-bottom: 58px; }
+      .hero h1 { font-size: 48px; letter-spacing: -1px; }
+      .hero-copy { font-size: 14px; }
+      .hero-actions { align-items: flex-start; flex-direction: column; gap: 18px; }
+      .destinations { padding: 72px 0; }
+      .section-head { align-items: flex-start; }
+      .section-title { font-size: 38px; }
+      .view-all { margin-top: 12px; white-space: nowrap; }
+      .cards { grid-template-columns: 1fr; }
+      .card, .card:last-child { grid-column: auto; height: 390px; }
+      .experience { padding: 72px 0; }
+      .experience-image { height: 340px; }
+      .features { grid-template-columns: repeat(3, 1fr); gap: 10px; }
+      .feature strong { font-size: 23px; }
+      .footer-inner { gap: 16px; align-items: flex-start; flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <nav class="container" aria-label="Điều hướng chính">
+      <a class="brand" href="#">
+        <span class="brand-mark">✦</span>
+        <span>VIETNAM</span>
+      </a>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="#destinations">Điểm đến</a></li>
+        <li><a href="#experience">Trải nghiệm</a></li>
+        <li><a href="#about">Văn hóa</a></li>
+        <li><a href="#contact">Liên hệ</a></li>
+        <li><a class="nav-cta" href="#planner">Lên kế hoạch</a></li>
+      </ul>
+      <div class="nav-tools">
+        <button class="search-toggle" id="searchToggle" aria-label="Tìm kiếm" aria-expanded="false">🔍</button>
+        <button class="menu-button" id="menuButton" aria-label="Mở menu" aria-expanded="false">☰</button>
+      </div>
+    </nav>
+  </header>
+
+  <div class="search-bar" id="searchBar">
+    <span>🔍</span>
+    <input type="text" id="searchInput" placeholder="Tìm điểm đến, vùng miền hoặc mục trang... (VD: Hạ Long, Miền Tây, Liên hệ)">
+    <button class="search-close" id="searchClose" aria-label="Đóng tìm kiếm">✕</button>
+    <div class="search-suggest" id="searchSuggest"></div>
+  </div>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <div class="hero-content">
+          <div class="eyebrow">Hành trình Việt Nam</div>
+          <h1>Nơi mỗi khoảnh khắc <em>đều sống động</em></h1>
+          <p class="hero-copy">Từ những dãy núi hùng vĩ đến những làn sóng dịu dàng, Việt Nam là hành trình của hương vị, văn hóa và những kỷ niệm khó quên.</p>
+          <div class="hero-actions">
+            <a class="primary-button" href="#destinations">Khám phá ngay →</a>
+            <a class="text-link" href="#experience"><span class="play">▶</span> Xem hành trình</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="destinations" id="destinations">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="section-label">Điểm đến nổi bật</p>
+            <h2 class="section-title">Khám phá Việt Nam</h2>
+          </div>
+          <a class="view-all" href="#">Xem tất cả →</a>
+        </div>
+
+        <div class="region-filter" id="regionFilter">
+          <button class="region-chip active" data-region="all">Tất cả <span class="chip-count" id="countAll">0</span></button>
+          <button class="region-chip" data-region="Miền Bắc">Miền Bắc <span class="chip-count" id="countBac">0</span></button>
+          <button class="region-chip" data-region="Miền Trung">Miền Trung <span class="chip-count" id="countTrung">0</span></button>
+          <button class="region-chip" data-region="Miền Nam">Miền Nam <span class="chip-count" id="countNam">0</span></button>
+          <button class="region-chip" data-region="Miền Tây">Miền Tây <span class="chip-count" id="countTay">0</span></button>
+        </div>
+
+        <div class="cards">
+          <article class="card">
+            <img src="https://images.unsplash.com/photo-1528181304800-259b08848526?auto=format&fit=crop&w=900&q=85" alt="Vịnh Hạ Long">
+            <div class="card-info">
+              <p class="card-region">Miền Bắc</p>
+              <h3>Vịnh Hạ Long</h3>
+              <div class="card-meta">
+                <span>Di sản thiên nhiên thế giới</span>
+                <span class="arrow">→</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="card">
+            <img src="https://images.unsplash.com/photo-1557750255-c76072a7aad1?auto=format&fit=crop&w=900&q=85" alt="Phố cổ Hội An">
+            <div class="card-info">
+              <p class="card-region">Miền Trung</p>
+              <h3>Hội An</h3>
+              <div class="card-meta">
+                <span>Thành phố đèn lồng</span>
+                <span class="arrow">→</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="card">
+            <img src="https://images.unsplash.com/photo-1583417319070-4a69db38a482?auto=format&fit=crop&w=900&q=85" alt="Đà Lạt">
+            <div class="card-info">
+              <p class="card-region">Cao nguyên</p>
+              <h3>Đà Lạt</h3>
+              <div class="card-meta">
+                <span>Thành phố ngàn hoa</span>
+                <span class="arrow">→</span>
+              </div>
+            </div>
+          </article>
+        </div>
+        <p class="search-no-result" id="searchNoResult">✗ Không tìm thấy điểm đến nào phù hợp.</p>
+      </div>
+    </section>
+
+    <section class="experience" id="experience">
+      <div class="container experience-grid">
+        <div class="experience-image">
+          <img src="https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=1000&q=85" alt="Trải nghiệm văn hóa Việt Nam">
+        </div>
+        <div id="about">
+          <p class="section-label">Cảm nhận sâu sắc</p>
+          <h2>Không chỉ là một chuyến đi</h2>
+          <p class="experience-copy">Gặp gỡ con người, nếm thử hương vị địa phương và khám phá câu chuyện qua từng con đường. Mỗi vùng miền của Việt Nam đều mang một sắc thái riêng đang chờ bạn khám phá.</p>
+          <div class="features">
+            <div class="feature"><strong>63</strong><span>Tỉnh thành</span></div>
+            <div class="feature"><strong>54</strong><span>Dân tộc anh em</span></div>
+            <div class="feature"><strong>8</strong><span>Di sản UNESCO</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <section class="planner" id="planner">
+    <div class="container planner-grid">
+      <div>
+        <p class="section-label">Thiết kế chuyến đi</p>
+        <h2 class="section-title">Lên kế hoạch cùng chúng tôi</h2>
+        <p class="planner-copy">Điền thông tin mong muốn, chúng tôi sẽ liên hệ và gửi lộ trình chi tiết kèm giá ước tính trong vòng 24 giờ — hoàn toàn miễn phí.</p>
+        <div class="planner-steps">
+          <div class="planner-step"><em>1</em><div><strong>Điền thông tin</strong><span>Điểm đến, thời gian và số người đi cùng</span></div></div>
+          <div class="planner-step"><em>2</em><div><strong>Chúng tôi tư vấn</strong><span>Gửi lộ trình chi tiết qua điện thoại hoặc email</span></div></div>
+          <div class="planner-step"><em>3</em><div><strong>Xác nhận &amp; khởi hành</strong><span>Điều chỉnh theo ý bạn rồi chốt lịch trình</span></div></div>
+        </div>
+      </div>
+      <div class="planner-form">
+        <h3>Yêu cầu lên kế hoạch</h3>
+        <p>Điền đầy đủ thông tin để chúng tôi tư vấn chính xác nhất.</p>
+        <input type="text" id="plName" placeholder="Họ và tên *">
+        <div class="planner-row">
+          <input type="tel" id="plPhone" placeholder="Số điện thoại *">
+          <input type="email" id="plEmail" placeholder="Email">
+        </div>
+        <div class="planner-row">
+          <input type="date" id="plDate" title="Ngày dự kiến khởi hành">
+          <input type="number" id="plPeople" min="1" placeholder="Số người">
+        </div>
+        <select id="plRegion">
+          <option value="">— Chọn vùng muốn khám phá —</option>
+          <option>Miền Bắc</option>
+          <option>Miền Trung</option>
+          <option>Miền Nam</option>
+          <option>Miền Tây</option>
+          <option>Cả nước / Chưa rõ</option>
+        </select>
+        <input type="text" id="plDest" placeholder="Điểm đến mong muốn (VD: Hạ Long, Đà Lạt...)">
+        <input type="number" id="plBudget" min="0" placeholder="Ngân sách dự kiến (VND)">
+        <textarea id="plNote" placeholder="Yêu cầu thêm (nghỉ dưỡng, ẩm thực, gia đình có trẻ em...)"></textarea>
+        <button class="primary-button" id="plSend">Gửi yêu cầu →</button>
+        <p class="planner-note" id="plNoteMsg"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="contact" id="contact">
+    <div class="container">
+      <div class="contact-grid">
+        <div>
+          <p class="section-label">Kết nối với chúng tôi</p>
+          <h2 class="section-title">Liên hệ</h2>
+          <div style="margin-top: 30px;">
+            <div class="contact-item">
+              <div class="contact-icon">📞</div>
+              <div>
+                <strong>Điện thoại</strong>
+                <a href="tel:0912345678">0912 345 678</a>
+              </div>
+            </div>
+            <div class="contact-item">
+              <div class="contact-icon">✉️</div>
+              <div>
+                <strong>Email</strong>
+                <a href="mailto:qtuan@vietnamtravel.vn">qtuan@vietnamtravel.vn</a>
+              </div>
+            </div>
+            <div class="contact-item">
+              <div class="contact-icon">📍</div>
+              <div>
+                <strong>Địa chỉ</strong>
+                <span>123 Đường Lê Lợi, Quận 1, TP. Hồ Chí Minh</span>
+              </div>
+            </div>
+            <div class="contact-item">
+              <div class="contact-icon">🕐</div>
+              <div>
+                <strong>Giờ làm việc</strong>
+                <span>Thứ 2 – Thứ 7: 8:00 – 18:00</span>
+              </div>
+            </div>
+          </div>
+          <div class="contact-socials">
+            <a href="#" title="Facebook">f</a>
+            <a href="#" title="Zalo">Z</a>
+            <a href="#" title="YouTube">▶</a>
+            <a href="#" title="Instagram">◎</a>
+          </div>
+        </div>
+        <div class="contact-form">
+          <h3>Gửi tin nhắn cho chúng tôi</h3>
+          <p>Chúng tôi sẽ phản hồi trong vòng 24 giờ.</p>
+          <input type="text" id="ctName" placeholder="Họ và tên">
+          <input type="email" id="ctEmail" placeholder="Email của bạn">
+          <input type="tel" id="ctPhone" placeholder="Số điện thoại (không bắt buộc)">
+          <textarea id="ctMessage" placeholder="Nội dung tin nhắn..."></textarea>
+          <button class="primary-button" id="ctSend">Gửi tin nhắn →</button>
+          <p class="contact-note" id="ctNote"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <button class="admin-toggle" id="adminToggle" title="Quản trị" aria-label="Mở phần quản trị">🔒</button>
+  <section class="admin" id="admin">
+    <div class="admin-panel" id="adminPanel">
+        <h2>🔒 Quản trị nội dung <span class="admin-badge" id="planBadge" hidden>0 kế hoạch</span></h2>
+        <p class="admin-hint">Chỉ dành cho quản trị viên — mật khẩu mặc định: <code>qtuan123</code></p>
+
+        <div class="admin-field">
+          <label for="adminPass">Mật khẩu</label>
+          <input type="password" id="adminPass" placeholder="Nhập mật khẩu để mở trình chỉnh sửa">
+        </div>
+
+        <div id="adminForm" hidden>
+          <div class="admin-field">
+            <label for="adminImage">Ảnh (chọn từ máy hoặc dán link)</label>
+            <input type="file" id="adminImage" accept="image/*">
+            <input type="url" id="adminImageUrl" placeholder="...hoặc dán link ảnh" style="margin-top:8px">
+            <div class="admin-preview" id="adminPreview" hidden><img id="adminPreviewImg" alt="Xem trước ảnh"></div>
+          </div>
+          <div class="admin-field">
+            <label for="adminRegion">Vùng miền (chọn hoặc nhập)</label>
+            <input type="text" id="adminRegion" list="regionOptions" placeholder="VD: Miền Tây">
+            <datalist id="regionOptions">
+              <option value="Miền Bắc">
+              <option value="Miền Trung">
+              <option value="Miền Nam">
+              <option value="Miền Tây">
+            </datalist>
+          </div>
+          <div class="admin-field">
+            <label for="adminTitle">Tên điểm đến</label>
+            <input type="text" id="adminTitle" placeholder="VD: Phà Đáy Nha Trang">
+          </div>
+          <div class="admin-field">
+            <label for="adminDesc">Mô tả ngắn</label>
+            <textarea id="adminDesc" placeholder="VD: Thành phố biển sôi động"></textarea>
+          </div>
+          <div class="admin-actions">
+            <button class="primary-button" id="adminAdd">＋ Thêm vào trang</button>
+            <button class="secondary-button" id="adminUpdate" hidden>💾 Lưu thay đổi</button>
+            <button class="secondary-button" id="adminCancelEdit" hidden>✕ Hủy sửa</button>
+            <button class="secondary-button" id="adminClear">Xóa thẻ đã lưu</button>
+          </div>
+          <div class="admin-actions" style="margin-top:10px">
+            <button class="secondary-button" id="adminExportHtml">🌐 Tải index.html đã cập nhật</button>
+            <button class="secondary-button" id="adminExportJson">⬇ Xuất dữ liệu (.json)</button>
+            <button class="secondary-button" id="adminImportJson">⬆ Nhập dữ liệu (.json)</button>
+            <input type="file" id="adminImportFile" accept="application/json,.json" hidden>
+          </div>
+          <p class="admin-message" id="adminMessage"></p>
+        </div>
+        <div id="planList" hidden style="margin-top:20px">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+            <strong style="font-size:14px">📋 Kế hoạch từ khách</strong>
+            <button type="button" id="planExport" style="padding:5px 12px;border:1px solid #d8d2c2;border-radius:999px;background:white;font-size:12px;font-weight:700;cursor:pointer">⬇ Xuất CSV</button>
+          </div>
+          <div id="planItems"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container footer-inner">
+      <span>© 2026 Vietnam Travel</span>
+      <span>Đất nước tươi đẹp — Con người hiền hòa</span>
+    </div>
+  </footer>
+
+  <script>
+    const menuButton = document.getElementById("menuButton");
+    const navLinks = document.getElementById("navLinks");
+
+    /* ---- Thanh tìm kiếm ---- */
+    const searchBar = document.getElementById("searchBar");
+    const searchInput = document.getElementById("searchInput");
+    const searchToggle = document.getElementById("searchToggle");
+    const searchNoResult = document.getElementById("searchNoResult");
+
+    function openSearch() {
+      searchBar.classList.add("open");
+      searchToggle.setAttribute("aria-expanded", "true");
+      setTimeout(() => searchInput.focus(), 120);
+    }
+
+    function closeSearch() {
+      searchBar.classList.remove("open");
+      searchToggle.setAttribute("aria-expanded", "false");
+      searchInput.value = "";
+      filterCards("");
+    }
+
+    searchToggle.addEventListener("click", () => {
+      if (searchBar.classList.contains("open")) closeSearch();
+      else openSearch();
+    });
+
+    document.getElementById("searchClose").addEventListener("click", closeSearch);
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && searchBar.classList.contains("open")) closeSearch();
+    });
+
+    /* ---- Phân loại & lọc theo vùng miền ---- */
+    const REGIONS = {
+      "Miền Bắc": ["mien bac", "mienbac", "bac bo", "ca nguyen bac"],
+      "Miền Trung": ["mien trung", "mien bac trung bo", "trung bo"],
+      "Miền Nam": ["mien nam", "nam bo", "dong nam bo"],
+      "Miền Tây": ["mien tay", "tay do", "dong bang song cuu long", "dbcl"]
+    };
+    const REGION_ALIASES = {
+      "mien bac": "Miền Bắc", "miền bắc": "Miền Bắc", "bac": "Miền Bắc",
+      "mien trung": "Miền Trung", "miền trung": "Miền Trung", "trung": "Miền Trung",
+      "mien nam": "Miền Nam", "miền nam": "Miền Nam", "nam": "Miền Nam",
+      "mien tay": "Miền Tây", "miền tây": "Miền Tây", "tay": "Miền Tây",
+      "cao nguyên": "Miền Nam", "cao nguyen": "Miền Nam",
+      "tây nguyên": "Miền Nam", "tay nguyen": "Miền Nam",
+      "tây bắc": "Miền Bắc", "tay bac": "Miền Bắc",
+      "đông bắc": "Miền Bắc", "dong bac": "Miền Bắc",
+      "đông nam bộ": "Miền Nam", "dong nam bo": "Miền Nam",
+      "đbcl": "Miền Tây", "dbcl": "Miền Tây",
+      "cửu long": "Miền Tây", "cuu long": "Miền Tây"
+    };
+
+    function normalizeText(s) {
+      return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d");
+    }
+
+    function regionOf(card) {
+      const raw = normalizeText(card.querySelector(".card-region").textContent.trim());
+      for (const key in REGION_ALIASES) {
+        if (raw.includes(key)) return REGION_ALIASES[key];
+      }
+      return "";
+    }
+
+    let currentRegion = "all";
+
+    function updateCounts() {
+      const counts = { all: 0, "Miền Bắc": 0, "Miền Trung": 0, "Miền Nam": 0, "Miền Tây": 0 };
+      document.querySelectorAll(".cards .card").forEach((card) => {
+        counts.all++;
+        const r = card.dataset.region || regionOf(card);
+        card.dataset.region = r;
+        if (counts[r] !== undefined) counts[r]++;
+      });
+      document.getElementById("countAll").textContent = counts.all;
+      document.getElementById("countBac").textContent = counts["Miền Bắc"];
+      document.getElementById("countTrung").textContent = counts["Miền Trung"];
+      document.getElementById("countNam").textContent = counts["Miền Nam"];
+      document.getElementById("countTay").textContent = counts["Miền Tây"];
+    }
+
+    function applyFilters() {
+      const q = normalizeText(searchInput.value.trim());
+      let visible = 0;
+      document.querySelectorAll(".cards .card").forEach((card) => {
+        const text = normalizeText(
+          card.querySelector("h3").textContent + " " +
+          card.querySelector(".card-region").textContent + " " +
+          card.querySelector(".card-meta span").textContent
+        );
+        const r = card.dataset.region || regionOf(card);
+        card.dataset.region = r;
+        const matchRegion = currentRegion === "all" || r === currentRegion;
+        const matchText = !q || text.includes(q);
+        const match = matchRegion && matchText;
+        card.style.display = match ? "" : "none";
+        if (match) visible++;
+      });
+      searchNoResult.style.display = !visible ? "block" : "none";
+      searchNoResult.textContent = q && currentRegion !== "all"
+        ? "✗ Không tìm thấy điểm đến nào ở " + currentRegion + " phù hợp."
+        : (currentRegion !== "all"
+          ? "✗ Chưa có điểm đến nào ở " + currentRegion + "."
+          : "✗ Không tìm thấy điểm đến nào phù hợp.");
+    }
+
+    document.querySelectorAll(".region-chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        document.querySelectorAll(".region-chip").forEach((c) => c.classList.remove("active"));
+        chip.classList.add("active");
+        currentRegion = chip.dataset.region;
+        applyFilters();
+      });
+    });
+
+    function filterCards(query) {
+      applyFilters();
+      updateCounts();
+    }
+
+    searchInput.addEventListener("input", () => filterCards(searchInput.value));
+    window.addEventListener("load", updateCounts);
+    updateCounts();
+
+    /* ---- Gợi ý tìm kiếm thông minh (toàn trang) ---- */
+    const searchSuggest = document.getElementById("searchSuggest");
+    const PAGE_TARGETS = [
+      { label: "Điểm đến", desc: "Mục trang — danh sách điểm đến", icon: "📍", target: "#destinations" },
+      { label: "Trải nghiệm", desc: "Mục trang — cảm nhận văn hóa", icon: "✨", target: "#experience" },
+      { label: "Văn hóa", desc: "Mục trang — về Việt Nam", icon: "🎭", target: "#about" },
+      { label: "Liên hệ", desc: "Mục trang — gửi tin nhắn", icon: "✉️", target: "#contact" },
+      { label: "Miền Bắc", desc: "Lọc theo vùng miền", icon: "🗺️", region: "Miền Bắc" },
+      { label: "Miền Trung", desc: "Lọc theo vùng miền", icon: "🗺️", region: "Miền Trung" },
+      { label: "Miền Nam", desc: "Lọc theo vùng miền", icon: "🗺️", region: "Miền Nam" },
+      { label: "Miền Tây", desc: "Lọc theo vùng miền", icon: "🗺️", region: "Miền Tây" }
+    ];
+
+    let suggestItems = [];
+    let suggestIndex = -1;
+
+    function getCardSuggestions(q) {
+      const out = [];
+      document.querySelectorAll(".cards .card").forEach((card) => {
+        const title = card.querySelector("h3").textContent.trim();
+        const region = card.querySelector(".card-region").textContent.trim();
+        const desc = card.querySelector(".card-meta span").textContent.trim();
+        const hay = normalizeText(title + " " + region + " " + desc);
+        if (q && hay.includes(q)) {
+          out.push({ type: "card", label: title, desc: region + " — " + desc, icon: null, image: card.querySelector("img").src, card });
+        }
+      });
+      return out;
+    }
+
+    function renderSuggestions(q) {
+      suggestItems = [];
+      suggestIndex = -1;
+      const cards = getCardSuggestions(q);
+      const pages = PAGE_TARGETS.filter((p) => {
+        if (p.region) return !q || normalizeText(p.label).includes(q);
+        return !q || normalizeText(p.label).includes(q) || normalizeText(p.desc).includes(q);
+      });
+      const items = cards.slice(0, 6).concat(pages.slice(0, 4));
+      searchSuggest.innerHTML = "";
+      if (!items.length) {
+        searchSuggest.innerHTML = '<p class="suggest-empty">✗ Không có gợi ý nào cho “' + searchInput.value.trim() + '”.</p>';
+        searchSuggest.classList.add("open");
+        return;
+      }
+      items.forEach((item) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "suggest-item";
+        if (item.type === "card") {
+          btn.innerHTML = '<img src="' + item.image + '" alt="">' +
+            '<span style="min-width:0"><strong>' + item.label + '</strong><span>' + item.desc + '</span></span>';
+          btn.addEventListener("click", () => {
+            closeSearch();
+            scrollToCard(item.card);
+          });
+        } else {
+          btn.innerHTML = '<span class="s-icon">' + item.icon + '</span>' +
+            '<span style="min-width:0"><strong>' + item.label + '</strong><span>' + item.desc + '</span></span>';
+          btn.addEventListener("click", () => {
+            if (item.region) {
+              const chip = document.querySelector('.region-chip[data-region="' + item.region + '"]');
+              if (chip) chip.click();
+            }
+            closeSearch();
+            document.querySelector(item.target || "#destinations").scrollIntoView({ behavior: "smooth" });
+          });
+        }
+        suggestItems.push({ el: btn, item });
+        searchSuggest.appendChild(btn);
+      });
+      searchSuggest.classList.add("open");
+    }
+
+    function closeSuggestions() {
+      searchSuggest.classList.remove("open");
+      suggestIndex = -1;
+    }
+
+    function scrollToCard(card) {
+      document.querySelectorAll(".region-chip").forEach((c) => c.classList.remove("active"));
+      document.querySelector('.region-chip[data-region="all"]').classList.add("active");
+      currentRegion = "all";
+      applyFilters();
+      updateCounts();
+      card.scrollIntoView({ behavior: "smooth", block: "center" });
+      card.classList.remove("highlight");
+      void card.offsetWidth;
+      card.classList.add("highlight");
+      setTimeout(() => card.classList.remove("highlight"), 3000);
+    }
+
+    searchInput.addEventListener("input", () => {
+      const q = normalizeText(searchInput.value.trim());
+      filterCards(searchInput.value);
+      if (q) renderSuggestions(q);
+      else closeSuggestions();
+    });
+
+    searchInput.addEventListener("keydown", (e) => {
+      const open = searchSuggest.classList.contains("open") && suggestItems.length;
+      if (e.key === "ArrowDown" && open) {
+        e.preventDefault();
+        suggestIndex = (suggestIndex + 1) % suggestItems.length;
+      } else if (e.key === "ArrowUp" && open) {
+        e.preventDefault();
+        suggestIndex = (suggestIndex - 1 + suggestItems.length) % suggestItems.length;
+      } else if (e.key === "Enter") {
+        e.preventDefault();
+        if (open && suggestIndex >= 0) suggestItems[suggestIndex].el.click();
+        else if (open && suggestItems.length) suggestItems[0].el.click();
+        else {
+          document.getElementById("destinations").scrollIntoView({ behavior: "smooth" });
+          closeSuggestions();
+        }
+        return;
+      } else {
+        return;
+      }
+      suggestItems.forEach((s, i) => s.el.classList.toggle("hovered", i === suggestIndex));
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!searchBar.contains(e.target)) closeSuggestions();
+    });
+
+    const origCloseSearch = closeSearch;
+    closeSearch = function () { origCloseSearch(); closeSuggestions(); };
+    window.addEventListener("load", updateCounts);
+    updateCounts();
+
+    menuButton.addEventListener("click", () => {
+      const isOpen = navLinks.classList.toggle("open");
+      menuButton.setAttribute("aria-expanded", String(isOpen));
+      menuButton.textContent = isOpen ? "×" : "☰";
+    });
+
+    navLinks.querySelectorAll("a").forEach((link) => {
+      link.addEventListener("click", () => {
+        navLinks.classList.remove("open");
+        menuButton.setAttribute("aria-expanded", "false");
+        menuButton.textContent = "☰";
+      });
+    });
+
+    /* ---- Phần quản trị: thêm ảnh + nội dung ---- */
+    const ADMIN_PASSWORD = "qtuan123";
+    document.getElementById("adminToggle").addEventListener("click", () => {
+      document.getElementById("adminPanel").classList.toggle("open");
+    });
+    const adminPass = document.getElementById("adminPass");
+    const adminForm = document.getElementById("adminForm");
+    const adminImage = document.getElementById("adminImage");
+    const adminImageUrl = document.getElementById("adminImageUrl");
+    const adminPreview = document.getElementById("adminPreview");
+    const adminPreviewImg = document.getElementById("adminPreviewImg");
+    const adminRegion = document.getElementById("adminRegion");
+    const adminTitle = document.getElementById("adminTitle");
+    const adminDesc = document.getElementById("adminDesc");
+    const adminMessage = document.getElementById("adminMessage");
+    const adminAdd = document.getElementById("adminAdd");
+    const adminUpdate = document.getElementById("adminUpdate");
+    const adminCancelEdit = document.getElementById("adminCancelEdit");
+    const cardsGrid = document.querySelector(".cards");
+    /* Dữ liệu đóng gói sẵn trong file HTML (do admin xuất bản). Trang chính đọc từ đây nếu localStorage trống. */
+    const BAKED_DATA = {"cards":[],"overrides":{}};
+    let currentImage = "";
+    let editingTarget = null;
+    const originalCards = Array.from(cardsGrid.querySelectorAll(":scope > .card"));
+
+    function getCardData(card) {
+      return {
+        image: card.querySelector("img").src,
+        region: card.querySelector(".card-region").textContent.trim(),
+        title: card.querySelector("h3").textContent.trim(),
+        desc: card.querySelector(".card-meta span").textContent.trim()
+      };
+    }
+
+    const originalCardData = originalCards.map(getCardData);
+
+    function setupOriginalEditButtons() {
+      originalCards.forEach((card, index) => {
+        if (card.querySelector(".card-edit-btn")) return;
+        const button = document.createElement("button");
+        button.className = "card-edit-btn";
+        button.type = "button";
+        button.textContent = "✎ Sửa";
+        button.addEventListener("click", () => startOriginalEdit(index));
+        card.appendChild(button);
+      });
+    }
+
+    function applyOriginalOverrides() {
+      let overrides = JSON.parse(localStorage.getItem("adminCardOverrides") || "{}");
+      if (!Object.keys(overrides).length && Object.keys(BAKED_DATA.overrides).length) {
+        overrides = BAKED_DATA.overrides;
+        localStorage.setItem("adminCardOverrides", JSON.stringify(overrides));
+      }
+      originalCards.forEach((card, index) => {
+        if (!overrides[index]) return;
+        applyCardData(card, overrides[index]);
+      });
+    }
+
+    adminPass.addEventListener("change", () => {
+      if (adminPass.value === ADMIN_PASSWORD) {
+        adminForm.hidden = false;
+        planList.hidden = false;
+        renderPlanList();
+        document.body.classList.add("admin-unlocked");
+        setupOriginalEditButtons();
+        adminMessage.textContent = "✓ Đã mở quyền chỉnh sửa.";
+      } else {
+        adminForm.hidden = true;
+        planList.hidden = true;
+        document.body.classList.remove("admin-unlocked");
+        adminMessage.textContent = "✗ Sai mật khẩu.";
+      }
+    });
+
+    function setPreview(src) {
+      currentImage = src;
+      adminPreviewImg.src = src;
+      adminPreview.hidden = false;
+    }
+
+    adminImage.addEventListener("change", () => {
+      const file = adminImage.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => { adminImageUrl.value = ""; setPreview(reader.result); };
+      reader.readAsDataURL(file);
+    });
+
+    adminImageUrl.addEventListener("input", () => {
+      if (adminImageUrl.value.trim()) setPreview(adminImageUrl.value.trim());
+      else adminPreview.hidden = true;
+    });
+
+    function getSavedCards() {
+      return JSON.parse(localStorage.getItem("adminCards") || "[]");
+    }
+
+    function saveCards(cards) {
+      localStorage.setItem("adminCards", JSON.stringify(cards));
+    }
+
+    function loadCards() {
+      let saved = getSavedCards();
+      if (!saved.length && BAKED_DATA.cards.length) {
+        saved = BAKED_DATA.cards;
+        saveCards(saved);
+      }
+      saved.forEach((c) => addCard(c, false));
+    }
+
+    function addCard(data, save = true, index = -1) {
+      const article = document.createElement("article");
+      article.className = "card admin-added";
+      article.innerHTML =
+        '<img src="' + data.image + '" alt="' + data.title + '">' +
+        '<div class="card-info"><p class="card-region">' + data.region + '</p>' +
+        '<h3>' + data.title + '</h3>' +
+        '<div class="card-meta"><span>' + data.desc + '</span><span class="arrow">→</span></div></div>' +
+        '<button class="card-edit-btn" type="button">✎ Sửa</button>';
+      article.querySelector(".card-edit-btn").addEventListener("click", () => startEdit(index));
+      if (index >= 0) {
+        const existing = cardsGrid.querySelectorAll(".card.admin-added")[index];
+        existing.replaceWith(article);
+      } else {
+        cardsGrid.appendChild(article);
+      }
+      if (save) {
+        const saved = getSavedCards();
+        if (index >= 0) saved[index] = data; else saved.push(data);
+        saveCards(saved);
+      }
+      if (typeof updateCounts === "function") updateCounts();
+    }
+
+    function resetForm() {
+      editingTarget = null;
+      adminTitle.value = adminRegion.value = adminDesc.value = "";
+      adminImage.value = "";
+      adminImageUrl.value = "";
+      adminPreview.hidden = true;
+      currentImage = "";
+      adminAdd.hidden = false;
+      adminUpdate.hidden = true;
+      adminCancelEdit.hidden = true;
+    }
+
+    function applyCardData(card, data) {
+      const image = card.querySelector("img");
+      image.src = data.image;
+      image.alt = data.title;
+      card.querySelector(".card-region").textContent = data.region;
+      card.querySelector("h3").textContent = data.title;
+      card.querySelector(".card-meta span").textContent = data.desc;
+    }
+
+    function beginEdit(target, data) {
+      editingTarget = target;
+      adminTitle.value = data.title;
+      adminRegion.value = data.region;
+      adminDesc.value = data.desc;
+      adminImage.value = "";
+      adminImageUrl.value = data.image.startsWith("data:") ? "" : data.image;
+      setPreview(data.image);
+      adminAdd.hidden = true;
+      adminUpdate.hidden = false;
+      adminCancelEdit.hidden = false;
+      adminMessage.textContent = "✎ Đang sửa: " + data.title;
+      document.getElementById("adminPanel").classList.add("open");
+    }
+
+    function startEdit(index) {
+      const data = getSavedCards()[index];
+      if (!data) return;
+      beginEdit({ kind: "added", index }, data);
+    }
+
+    function startOriginalEdit(index) {
+      const overrides = JSON.parse(localStorage.getItem("adminCardOverrides") || "{}");
+      beginEdit({ kind: "original", index }, overrides[index] || originalCardData[index]);
+    }
+
+    adminAdd.addEventListener("click", () => {
+      const title = adminTitle.value.trim();
+      const region = adminRegion.value.trim() || "Việt Nam";
+      const desc = adminDesc.value.trim();
+      const image = adminImageUrl.value.trim() || currentImage;
+      if (!title || !image) {
+        adminMessage.textContent = "✗ Cần nhập tên điểm đến và chọn ảnh.";
+        return;
+      }
+      const saved = getSavedCards();
+      const data = { image, region, title, desc: desc || "Điểm đến hấp dẫn" };
+      saved.push(data);
+      saveCards(saved);
+      addCard(data, false, -1);
+      resetForm();
+      adminMessage.textContent = "✓ Đã thêm điểm đến mới vào trang!";
+    });
+
+    adminUpdate.addEventListener("click", () => {
+      const title = adminTitle.value.trim();
+      const region = adminRegion.value.trim() || "Việt Nam";
+      const desc = adminDesc.value.trim();
+      const image = adminImageUrl.value.trim() || currentImage;
+      if (!title || !image) {
+        adminMessage.textContent = "✗ Cần nhập tên điểm đến và chọn ảnh.";
+        return;
+      }
+      if (!editingTarget) {
+        adminMessage.textContent = "✗ Không tìm thấy thẻ để lưu.";
+        return;
+      }
+      const data = { image, region, title, desc: desc || "Điểm đến hấp dẫn" };
+      if (editingTarget.kind === "original") {
+        const overrides = JSON.parse(localStorage.getItem("adminCardOverrides") || "{}");
+        overrides[editingTarget.index] = data;
+        localStorage.setItem("adminCardOverrides", JSON.stringify(overrides));
+        applyCardData(originalCards[editingTarget.index], data);
+      } else {
+        const saved = getSavedCards();
+        if (!saved[editingTarget.index]) {
+          adminMessage.textContent = "✗ Không tìm thấy thẻ để lưu.";
+          return;
+        }
+        saved[editingTarget.index] = data;
+        saveCards(saved);
+        addCard(saved[editingTarget.index], false, editingTarget.index);
+      }
+      resetForm();
+      adminMessage.textContent = "✓ Đã lưu thay đổi!";
+    });
+
+    adminCancelEdit.addEventListener("click", () => {
+      resetForm();
+      adminMessage.textContent = "Đã hủy chỉnh sửa.";
+    });
+
+    document.getElementById("adminClear").addEventListener("click", () => {
+      if (!confirm("Xóa toàn bộ thẻ đã thêm?")) return;
+      localStorage.removeItem("adminCards");
+      localStorage.removeItem("adminCardOverrides");
+      cardsGrid.querySelectorAll(".card.admin-added").forEach((el) => el.remove());
+      originalCards.forEach((card, index) => applyCardData(card, originalCardData[index]));
+      resetForm();
+      adminMessage.textContent = "✓ Đã khôi phục nội dung gốc và xóa thẻ đã thêm.";
+    });
+
+    setupOriginalEditButtons();
+    applyOriginalOverrides();
+    /* ---- Lên kế hoạch chuyến đi ---- */
+    const planBadge = document.getElementById("planBadge");
+    const planList = document.getElementById("planList");
+    const planItems = document.getElementById("planItems");
+
+    function getPlans() {
+      return JSON.parse(localStorage.getItem("travelPlans") || "[]");
+    }
+
+    function updatePlanBadge() {
+      const n = getPlans().length;
+      planBadge.hidden = n === 0;
+      planBadge.textContent = n + " kế hoạch";
+    }
+
+    function renderPlanList() {
+      const plans = getPlans();
+      planItems.innerHTML = "";
+      if (!plans.length) {
+        planItems.innerHTML = '<p style="color:var(--muted);font-size:13px">Chưa có kế hoạch nào từ khách.</p>';
+        return;
+      }
+      plans.forEach((p, i) => {
+        const div = document.createElement("div");
+        div.className = "plan-item";
+        div.innerHTML =
+          '<strong>' + (p.name || "Khách") + '</strong>' +
+          '<div class="plan-meta">' + (p.phone || "—") + (p.email ? " · " + p.email : "") + ' · ' + p.date + '</div>' +
+          '<div class="plan-meta">Vùng: ' + (p.region || "—") + ' · Điểm đến: ' + (p.dest || "—") + ' · Ngày đi: ' + (p.start || "—") + ' · Số người: ' + (p.people || "—") + ' · Ngân sách: ' + (p.budget ? p.budget + " VND" : "—") + '</div>' +
+          (p.note ? '<div class="plan-desc">' + p.note + '</div>' : "") +
+          '<button type="button" data-i="' + i + '">✕ Xóa</button>';
+        div.querySelector("button").addEventListener("click", () => {
+          const list = getPlans();
+          list.splice(i, 1);
+          localStorage.setItem("travelPlans", JSON.stringify(list));
+          renderPlanList();
+          updatePlanBadge();
+        });
+        planItems.appendChild(div);
+      });
+    }
+
+    document.getElementById("plSend").addEventListener("click", () => {
+      const name = document.getElementById("plName").value.trim();
+      const phone = document.getElementById("plPhone").value.trim();
+      const email = document.getElementById("plEmail").value.trim();
+      const noteEl = document.getElementById("plNoteMsg");
+      if (!name || !phone) {
+        noteEl.textContent = "✗ Vui lòng điền họ tên và số điện thoại.";
+        noteEl.style.color = "#b0413e";
+        return;
+      }
+      const plan = {
+        name, phone, email,
+        start: document.getElementById("plDate").value,
+        people: document.getElementById("plPeople").value,
+        region: document.getElementById("plRegion").value,
+        dest: document.getElementById("plDest").value.trim(),
+        budget: document.getElementById("plBudget").value,
+        note: document.getElementById("plNote").value.trim(),
+        date: new Date().toLocaleString("vi-VN")
+      };
+      const list = getPlans();
+      list.push(plan);
+      localStorage.setItem("travelPlans", JSON.stringify(list));
+      updatePlanBadge();
+      renderPlanList();
+      ["plName","plPhone","plEmail","plDate","plPeople","plDest","plBudget","plNote"].forEach((id) => { document.getElementById(id).value = ""; });
+      document.getElementById("plRegion").value = "";
+      noteEl.textContent = "✓ Cảm ơn " + name + "! Yêu cầu đã được gửi tới đội tư vấn. Chúng tôi sẽ liên hệ trong 24 giờ.";
+      noteEl.style.color = "var(--green-light)";
+    });
+
+    document.getElementById("planExport").addEventListener("click", () => {
+      const plans = getPlans();
+      if (!plans.length) { adminMessage.textContent = "✗ Chưa có kế hoạch nào để xuất."; return; }
+      const head = "Ho ten,Dien thoai,Email,Ngay gui,Ngay khoi hanh,So nguoi,Vung,Diem den,Ngan sach (VND),Ghi chu";
+      const rows = plans.map((p) => [p.name, p.phone, p.email, p.date, p.start, p.people, p.region, p.dest, p.budget, p.note]
+        .map((v) => '"' + String(v || "").replace(/"/g, '""') + '"').join(","));
+      downloadFile("ke-hoach-khach.csv", "\uFEFF" + [head].concat(rows).join("\r\n"), "text/csv;charset=utf-8");
+      adminMessage.textContent = "✓ Đã xuất " + plans.length + " kế hoạch ra file CSV.";
+    });
+
+    updatePlanBadge();
+    renderPlanList();
+
+    /* ---- Form liên hệ ---- */
+    document.getElementById("ctSend").addEventListener("click", () => {
+      const name = document.getElementById("ctName").value.trim();
+      const email = document.getElementById("ctEmail").value.trim();
+      const message = document.getElementById("ctMessage").value.trim();
+      const note = document.getElementById("ctNote");
+      if (!name || !email || !message) {
+        note.textContent = "✗ Vui lòng điền họ tên, email và nội dung.";
+        note.style.color = "#b0413e";
+        return;
+      }
+      const list = JSON.parse(localStorage.getItem("contactMessages") || "[]");
+      list.push({ name, email, phone: document.getElementById("ctPhone").value.trim(), message, date: new Date().toLocaleString("vi-VN") });
+      localStorage.setItem("contactMessages", JSON.stringify(list));
+      document.getElementById("ctName").value = "";
+      document.getElementById("ctEmail").value = "";
+      document.getElementById("ctPhone").value = "";
+      document.getElementById("ctMessage").value = "";
+      note.textContent = "✓ Cảm ơn " + name + "! Tin nhắn đã được gửi.";
+      note.style.color = "var(--green-light)";
+    });
+
+    /* ---- Đồng bộ: xuất bản HTML, xuất/nhập JSON, đồng bộ giữa các tab ---- */
+    function downloadFile(name, content, type) {
+      const blob = new Blob([content], { type });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = name;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    }
+
+    function getContentData() {
+      return {
+        cards: getSavedCards(),
+        overrides: JSON.parse(localStorage.getItem("adminCardOverrides") || "{}")
+      };
+    }
+
+    document.getElementById("adminExportHtml").addEventListener("click", () => {
+      const clone = document.documentElement.cloneNode(true);
+      clone.querySelectorAll(".card.admin-added, .card-edit-btn").forEach((el) => el.remove());
+      clone.querySelectorAll("#adminForm, #adminPreview, #adminImportFile").forEach((el) => el.setAttribute("hidden", ""));
+      const panel = clone.querySelector("#adminPanel");
+      if (panel) panel.classList.remove("open");
+      const msg = clone.querySelector("#adminMessage");
+      if (msg) msg.textContent = "";
+      const pass = clone.querySelector("#adminPass");
+      if (pass) pass.value = "";
+      clone.querySelectorAll("#ctName, #ctEmail, #ctPhone, #ctMessage, #plName, #plPhone, #plEmail, #plDate, #plPeople, #plDest, #plBudget, #plNote").forEach((el) => { el.value = ""; });
+      const plRegion = clone.querySelector("#plRegion");
+      if (plRegion) plRegion.value = "";
+      const plMsg = clone.querySelector("#plNoteMsg");
+      if (plMsg) plMsg.textContent = "";
+      const planListClone = clone.querySelector("#planList");
+      if (planListClone) planListClone.setAttribute("hidden", "");
+      const planBadgeClone = clone.querySelector("#planBadge");
+      if (planBadgeClone) planBadgeClone.setAttribute("hidden", "");
+      const note = clone.querySelector("#ctNote");
+      if (note) note.textContent = "";
+      const data = getContentData();
+      let html = "<!DOCTYPE html>\n" + clone.outerHTML;
+      const marker = 'const BAKED_DATA = {"cards":[],"overrides":{}};';
+      if (!html.includes(marker)) {
+        adminMessage.textContent = "✗ Không tìm thấy chỗ nhúng dữ liệu trong file.";
+        return;
+      }
+      html = html.replace(marker, 'const BAKED_DATA = ' + JSON.stringify(data) + ';');
+      downloadFile("index.html", html, "text/html;charset=utf-8");
+      adminMessage.textContent = "✓ Đã tải index.html mới. Hãy thay file index.html cũ bằng file này để mọi người thấy nội dung mới.";
+    });
+
+    document.getElementById("adminExportJson").addEventListener("click", () => {
+      downloadFile("noi-dung-du-lich.json", JSON.stringify(getContentData(), null, 2), "application/json;charset=utf-8");
+      adminMessage.textContent = "✓ Đã xuất dữ liệu ra file JSON.";
+    });
+
+    document.getElementById("adminImportJson").addEventListener("click", () => {
+      document.getElementById("adminImportFile").click();
+    });
+
+    document.getElementById("adminImportFile").addEventListener("change", () => {
+      const file = document.getElementById("adminImportFile").files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          if (!Array.isArray(data.cards)) throw new Error();
+          saveCards(data.cards);
+          localStorage.setItem("adminCardOverrides", JSON.stringify(data.overrides || {}));
+          cardsGrid.querySelectorAll(".card.admin-added").forEach((el) => el.remove());
+          originalCards.forEach((card, index) => applyCardData(card, originalCardData[index]));
+          applyOriginalOverrides();
+          data.cards.forEach((c) => addCard(c, false));
+          adminMessage.textContent = "✓ Đã nhập dữ liệu: " + data.cards.length + " thẻ được thêm.";
+        } catch (e) {
+          adminMessage.textContent = "✗ File JSON không hợp lệ.";
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    window.addEventListener("storage", (e) => {
+      if (e.key === "adminCards") {
+        cardsGrid.querySelectorAll(".card.admin-added").forEach((el) => el.remove());
+        getSavedCards().forEach((c) => addCard(c, false));
+      } else if (e.key === "adminCardOverrides") {
+        const overrides = JSON.parse(e.newValue || "{}");
+        originalCards.forEach((card, index) => applyCardData(card, overrides[index] || originalCardData[index]));
+      }
+    });
+
+    loadCards();
+  </script>
+</body>
+</html>
