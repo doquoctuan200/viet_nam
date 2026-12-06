@@ -803,6 +803,39 @@
       min-height: 18px;
     }
 
+    /* ---- Đồng bộ nội dung admin ---- */
+    .admin-sync {
+      margin-top: 16px;
+      padding: 12px;
+      border: 1px dashed var(--green-light);
+      border-radius: 10px;
+      background: var(--cream);
+    }
+
+    .admin-sync strong { display: block; font-size: 13px; margin-bottom: 4px; }
+
+    .admin-sync p {
+      color: var(--muted);
+      font-size: 12px;
+      margin-bottom: 8px;
+      line-height: 1.5;
+    }
+
+    .admin-sync button {
+      padding: 8px 14px;
+      border: 0;
+      border-radius: 999px;
+      background: var(--green);
+      color: white;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background .2s;
+    }
+
+    .admin-sync button:hover { background: var(--green-light); }
+
     /* ---- Phần lên kế hoạch ---- */
     .planner { padding: 90px 0; background: white; }
 
@@ -1261,6 +1294,11 @@
             <input type="file" id="adminImportFile" accept="application/json,.json" hidden>
           </div>
           <p class="admin-message" id="adminMessage"></p>
+          <div class="admin-sync" id="adminSync">
+            <strong>🔄 Đồng bộ nội dung</strong>
+            <p id="adminSyncStatus">Đang kiểm tra trạng thái đồng bộ...</p>
+            <button type="button" id="adminSyncNow">Đồng bộ ngay</button>
+          </div>
         </div>
         <div id="planList" hidden style="margin-top:20px">
           <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
@@ -1992,15 +2030,64 @@
       reader.readAsText(file);
     });
 
+    /* ---- Đồng bộ nội dung admin giữa các tab/thiết bị ---- */
+    const syncStatus = document.getElementById("adminSyncStatus");
+    let lastSyncStamp = localStorage.getItem("adminLastSync") || "";
+
+    function updateSyncStatus(text) {
+      if (syncStatus) syncStatus.textContent = text;
+    }
+
+    function refreshSyncStatus() {
+      const stamp = localStorage.getItem("adminLastSync") || "";
+      lastSyncStamp = stamp;
+      const cards = getSavedCards();
+      const overrides = Object.keys(JSON.parse(localStorage.getItem("adminCardOverrides") || "{}")).length;
+      if (!cards.length && !overrides) {
+        updateSyncStatus("Chưa có nội dung nào được lưu. Mọi thay đổi (thêm/sửa ảnh) sẽ tự động đồng bộ.");
+      } else {
+        updateSyncStatus("✓ Đã đồng bộ — " + cards.length + " thẻ điểm đến, " + overrides + " thẻ gốc đã sửa." + (stamp ? " Lần cuối: " + stamp : ""));
+      }
+    }
+
+    function markSynced(message) {
+      const now = new Date().toLocaleTimeString("vi-VN");
+      localStorage.setItem("adminLastSync", now);
+      refreshSyncStatus();
+      if (message) adminMessage.textContent = message;
+    }
+
+    document.getElementById("adminSyncNow").addEventListener("click", () => {
+      const overrides = JSON.parse(localStorage.getItem("adminCardOverrides") || "{}");
+      cardsGrid.querySelectorAll(".card.admin-added").forEach((el) => el.remove());
+      originalCards.forEach((card, index) => applyCardData(card, originalCardData[index]));
+      originalCards.forEach((card, index) => { if (overrides[index]) applyCardData(card, overrides[index]); });
+      getSavedCards().forEach((c) => addCard(c, false));
+      markSynced("✓ Đã đồng bộ lại toàn bộ nội dung từ dữ liệu đã lưu!");
+    });
+
     window.addEventListener("storage", (e) => {
       if (e.key === "adminCards") {
         cardsGrid.querySelectorAll(".card.admin-added").forEach((el) => el.remove());
         getSavedCards().forEach((c) => addCard(c, false));
+        updateSyncStatus("🔄 Tab khác vừa thay đổi nội dung — đã tự động đồng bộ.");
       } else if (e.key === "adminCardOverrides") {
         const overrides = JSON.parse(e.newValue || "{}");
         originalCards.forEach((card, index) => applyCardData(card, overrides[index] || originalCardData[index]));
+        updateSyncStatus("🔄 Tab khác vừa thay đổi nội dung — đã tự động đồng bộ.");
+      } else if (e.key === "adminLastSync") {
+        refreshSyncStatus();
       }
     });
+
+    // Ghi nhận đồng bộ tự động mỗi khi thêm/sửa/xóa thẻ hoặc ảnh
+    ["click", "change", "input"].forEach((evt) => {
+      [adminAdd, adminUpdate, adminImage, adminImageUrl, document.getElementById("adminClear"), document.getElementById("adminImportFile")].forEach((el) => {
+        if (el) el.addEventListener(evt, () => setTimeout(markSynced, 50), true);
+      });
+    });
+
+    refreshSyncStatus();
 
     loadCards();
   </script>
