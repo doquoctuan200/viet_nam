@@ -20,7 +20,22 @@
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
-    html { scroll-behavior: smooth; }
+    html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+
+    /* Máy yếu / người dùng tắt hiệu ứng: bỏ animation, transition nặng */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+      }
+      html { scroll-behavior: auto; }
+    }
+
+    /* Điện thoại / máy yếu: giảm hiệu ứng render nặng */
+    @media (max-width: 900px) {
+      html { scroll-behavior: auto; } /* cuộn mượt làm khựng trên mobile yếu */
+    }
 
     body {
       font-family: "Be Vietnam Pro", sans-serif;
@@ -445,7 +460,14 @@
       transition: transform .55s ease;
     }
 
-    .card:hover img { transform: scale(1.045); }
+    /* Điện thoại: tắt zoom ảnh khi hover (không có hover, tránh render thừa) */
+    @media (hover: none) {
+      .card img { transition: none; }
+    }
+
+    @media (hover: hover) {
+      .card:hover img { transform: scale(1.045); }
+    }
 
     .card::after {
       content: "";
@@ -982,6 +1004,15 @@
     }
 
     @media (max-width: 900px) {
+      .planner-grid { grid-template-columns: 1fr; gap: 42px; }
+      .admin-panel {
+        right: 12px;
+        bottom: 12px;
+        max-height: calc(100vh - 40px);
+      }
+    }
+
+    @media (max-width: 900px) {
       .nav-links { display: none; }
       .menu-button { display: grid; place-items: center; }
       .nav-links.open {
@@ -1023,6 +1054,19 @@
       .features { grid-template-columns: repeat(3, 1fr); gap: 10px; }
       .feature strong { font-size: 23px; }
       .footer-inner { gap: 16px; align-items: flex-start; flex-direction: column; }
+      .contact-form, .planner-form { padding: 22px; }
+      .planner-row { grid-template-columns: 1fr; }
+      .admin-toggle {
+        right: 12px;
+        bottom: 12px;
+        width: 52px;
+        height: 52px;
+      }
+      /* Điện thoại: nút hover ẩn admin không dùng được — cho hiện luôn để chạm được */
+      .admin-toggle { opacity: .85; color: white; background: rgba(18,55,42,.55); }
+      .admin-actions .primary-button,
+      .secondary-button { min-height: 48px; font-size: 13px; padding: 0 14px; }
+      .admin-sync button { padding: 10px 16px; }
     }
   </style>
 </head>
@@ -1089,7 +1133,7 @@
 
         <div class="cards">
           <article class="card">
-            <img src="https://images.unsplash.com/photo-1528181304800-259b08848526?auto=format&fit=crop&w=900&q=85" alt="Vịnh Hạ Long">
+            <img src="https://images.unsplash.com/photo-1528181304800-259b08848526?auto=format&fit=crop&w=480&q=60" alt="Vịnh Hạ Long" loading="lazy" decoding="async">
             <div class="card-info">
               <p class="card-region">Miền Bắc</p>
               <h3>Vịnh Hạ Long</h3>
@@ -1101,7 +1145,7 @@
           </article>
 
           <article class="card">
-            <img src="https://images.unsplash.com/photo-1557750255-c76072a7aad1?auto=format&fit=crop&w=900&q=85" alt="Phố cổ Hội An">
+            <img src="https://images.unsplash.com/photo-1557750255-c76072a7aad1?auto=format&fit=crop&w=480&q=60" alt="Phố cổ Hội An" loading="lazy" decoding="async">
             <div class="card-info">
               <p class="card-region">Miền Trung</p>
               <h3>Hội An</h3>
@@ -1113,7 +1157,7 @@
           </article>
 
           <article class="card">
-            <img src="https://images.unsplash.com/photo-1583417319070-4a69db38a482?auto=format&fit=crop&w=900&q=85" alt="Đà Lạt">
+            <img src="https://images.unsplash.com/photo-1583417319070-4a69db38a482?auto=format&fit=crop&w=480&q=60" alt="Đà Lạt" loading="lazy" decoding="async">
             <div class="card-info">
               <p class="card-region">Cao nguyên</p>
               <h3>Đà Lạt</h3>
@@ -1131,7 +1175,7 @@
     <section class="experience" id="experience">
       <div class="container experience-grid">
         <div class="experience-image">
-          <img src="https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=1000&q=85" alt="Trải nghiệm văn hóa Việt Nam">
+          <img src="https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=720&q=65" alt="Trải nghiệm văn hóa Việt Nam" loading="lazy" decoding="async">
         </div>
         <div id="about">
           <p class="section-label">Cảm nhận sâu sắc</p>
@@ -1441,7 +1485,17 @@
       updateCounts();
     }
 
-    searchInput.addEventListener("input", () => filterCards(searchInput.value));
+    /* Debounce: giảm tần suất lọc khi gõ nhanh (mượt hơn trên máy/điện thoại yếu) */
+    function debounce(fn, ms) {
+      let t;
+      return function (...args) {
+        clearTimeout(t);
+        t = setTimeout(() => fn.apply(this, args), ms);
+      };
+    }
+
+    const debouncedFilter = debounce(() => filterCards(searchInput.value), 180);
+    searchInput.addEventListener("input", debouncedFilter);
     window.addEventListener("load", updateCounts);
     updateCounts();
 
@@ -1537,12 +1591,12 @@
       setTimeout(() => card.classList.remove("highlight"), 3000);
     }
 
-    searchInput.addEventListener("input", () => {
+    const debouncedSuggest = debounce(() => {
       const q = normalizeText(searchInput.value.trim());
-      filterCards(searchInput.value);
       if (q) renderSuggestions(q);
       else closeSuggestions();
-    });
+    }, 120);
+    searchInput.addEventListener("input", debouncedSuggest);
 
     searchInput.addEventListener("keydown", (e) => {
       const open = searchSuggest.classList.contains("open") && suggestItems.length;
@@ -1573,8 +1627,6 @@
 
     const origCloseSearch = closeSearch;
     closeSearch = function () { origCloseSearch(); closeSuggestions(); };
-    window.addEventListener("load", updateCounts);
-    updateCounts();
 
     menuButton.addEventListener("click", () => {
       const isOpen = navLinks.classList.toggle("open");
